@@ -1,7 +1,10 @@
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /app
 COPY src/Main.java .
-RUN curl -fsSL https://repo.maven.apache.org/maven2/org/postgresql/postgresql/42.7.7/postgresql-42.7.7.jar -o postgresql.jar \
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl \
+ && rm -rf /var/lib/apt/lists/* \
+ && curl -fsSL https://repo.maven.apache.org/maven2/org/postgresql/postgresql/42.7.7/postgresql-42.7.7.jar -o postgresql.jar \
  && javac --add-modules jdk.httpserver Main.java \
  && jar --create --file app.jar --main-class Main Main*.class
 FROM eclipse-temurin:21-jre
