@@ -28,3 +28,15 @@ These are portfolio demonstration APIs, not production financial, exchange, or t
 
 ## Deployment status
 Publishing deployment configuration does not itself provision hosting. Create the Render, Railway, and OCI resources in your accounts and supply any required platform secrets manually. Live URLs are added only after a real deployment and health check.
+
+
+## CI/CD setup
+
+The repository CI workflow compiles the Java adapters, runs Java HTTP smoke checks, runs the telemetry API tests, and builds the three Docker images on pushes and pull requests.
+
+A separate manual workflow is available at **Actions → Manual deployment**:
+- Render: add repository secret `RENDER_DEPLOY_HOOK` using the deploy hook URL from your Render service.
+- OCI: add secrets `OCI_HOST`, `OCI_USER`, `OCI_SSH_KEY`, and `OCI_KNOWN_HOSTS`; add repository variable `OCI_REPO_DIR` containing the absolute path to the cloned repository on the VM. The VM must have Docker Compose installed and the deployment branch merged to the branch checked out there.
+- Railway: create the two services from the repository and configure their Dockerfile paths as listed above. The included Railway service config JSON files are templates; Railway project/service credentials and IDs are account-specific and are not committed.
+
+Do not put credentials in source control. The manual deployment workflow only triggers Render or runs the OCI remote compose command after the corresponding secrets are configured.
