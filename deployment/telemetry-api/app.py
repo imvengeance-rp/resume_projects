@@ -1,6 +1,5 @@
 import os
 from datetime import datetime
-from typing import Any
 
 import psycopg
 from fastapi import FastAPI, HTTPException
@@ -86,7 +85,7 @@ def metrics():
     try:
         with connect() as conn:
             stored = conn.execute("SELECT COUNT(*) AS count FROM telemetry_events").fetchone()[0]
-            rejected = conn.execute("SELECT COUNT(*) AS count FROM telemetry_rejections").fetchone()["count"]
+            rejected = conn.execute("SELECT COUNT(*) AS count FROM telemetry_rejections").fetchone()[0]
         return {"accepted": stored, "rejected": rejected, "stored_events": stored}
     except Exception:
         raise HTTPException(503, "database unavailable")
