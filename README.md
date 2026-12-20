@@ -63,6 +63,10 @@ docker compose -f deployment/docker-compose.yml up --build
 
 The APIs listen locally on ports 8081 (transaction), 8082 (matching), and 8000 (telemetry). The telemetry API exposes interactive OpenAPI docs at `/docs`.
 
+
+- [Manual Render / OCI deployment workflow](.github/workflows/deploy.yml)
+- [Deployment CI workflow](.github/workflows/ci.yml)
+
 ### Hosting status
 
 Deployment manifests and Docker build validation are included. No Render, Railway, or OCI resources have been provisioned and no live endpoint is claimed. Follow the [deployment guide](deployment/README.md) to create hosting resources in your accounts. The adapters use in-memory state and are not suitable for real financial, trading, or sensitive telemetry workloads.
