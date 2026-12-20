@@ -1,0 +1,52 @@
+name: Portfolio CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  java-projects:
+    name: Java 21 - compile and regression tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compile transaction platform
+        working-directory: transaction-platform
+        run: |
+          mkdir -p out
+          javac -Xlint:all -d out $(find src -name '*.java')
+      - name: Run transaction platform regression checks
+        working-directory: transaction-platform
+        run: java -cp out com.ayush.ledger.LedgerTest
+      - name: Compile order matching engine
+        working-directory: order-matching-engine
+        run: |
+          mkdir -p out
+          javac -Xlint:all -d out $(find src -name '*.java')
+      - name: Run order matching engine regression checks
+        working-directory: order-matching-engine
+        run: java -cp out com.ayush.matching.MatchingEngineTest
+
+  python-project:
+    name: Python 3.13 - telemetry tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install test dependency
+        run: python -m pip install pytest
+      - name: Run telemetry test suite
+        working-directory: telemetry-platform
+        run: python -m pytest -q
