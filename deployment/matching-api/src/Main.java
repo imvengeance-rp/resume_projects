@@ -21,7 +21,8 @@ public final class Main {
     if(url.startsWith("postgres://")) url="jdbc:"+url.replaceFirst("^postgres://","postgresql://");
     else if(url.startsWith("postgresql://")) url="jdbc:"+url;
     if(!url.startsWith("jdbc:postgresql:")) throw new IllegalStateException("DATABASE_URL must be a PostgreSQL URL");
-    url=url.replace("channel_binding=","channelBinding=");\n    if(!url.contains("sslmode=")) url+=(url.contains("?")?"&":"?")+"sslmode=require";
+    url=url.replace("channel_binding=","channelBinding=");
+    if(!url.contains("sslmode=")) url+=(url.contains("?")?"&":"?")+"sslmode=require";
     return url;
   }
   private static Connection db() throws SQLException { return DriverManager.getConnection(databaseUrl()); }
