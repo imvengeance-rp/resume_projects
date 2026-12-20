@@ -69,4 +69,4 @@ The APIs listen locally on ports 8081 (transaction), 8082 (matching), and 8000 (
 
 ### Hosting status
 
-Deployment manifests and Docker build validation are included. No Render, Railway, or OCI resources have been provisioned and no live endpoint is claimed. Follow the [deployment guide](deployment/README.md) to create hosting resources in your accounts. The adapters use in-memory state and are not suitable for real financial, trading, or sensitive telemetry workloads.
+Deployment manifests and Docker build steps in CI are included; container builds are not yet locally verified in this environment. No Render, Railway, or OCI resources have been provisioned and no live endpoint is claimed. Follow the [deployment guide](deployment/README.md) to create hosting resources in your accounts. The adapters use in-memory state and are not suitable for real financial, trading, or sensitive telemetry workloads.
