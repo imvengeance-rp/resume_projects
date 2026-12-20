@@ -36,3 +36,11 @@ The extended GitHub Actions workflow compiles both Java adapters, runs the telem
 ### Deployment adapter limitations
 
 These adapters are intentionally separate from the original core implementations and are not a production integration. All state is process-local and lost on restart. There is no authentication, durable storage, distributed coordination, financial-grade idempotency, matching-engine execution, rate limiting, or production observability. Render, Railway, and OCI manifests/documentation are supplied, but no cloud resources or live URLs are created automatically.
+
+
+### Local deployment-adapter checks (model execution environment)
+
+- Java 21 transaction API: compiled successfully; HTTP smoke checks passed for health, a 10.00 transfer, and the updated 990.00 source balance.
+- Java 21 matching API: compiled successfully; HTTP smoke checks passed for health, order submission, and order listing.
+- FastAPI telemetry API: **3 tests passed** (health, ingestion/metrics, duplicate rejection).
+- Docker image builds: not run locally because Docker Engine is unavailable in this execution environment. The extended GitHub Actions workflow contains all three image-build commands; its remote result must be checked before treating image builds as verified.
