@@ -1,6 +1,8 @@
 # Microsoft Software Engineering Apprentice — Validated Project Portfolio
 
-Three runnable educational prototypes with source and repeatable tests.
+[![Portfolio CI](https://github.com/imvengeance-rp/resume_projects/actions/workflows/ci.yml/badge.svg)](https://github.com/imvengeance-rp/resume_projects/actions/workflows/ci.yml)
+
+Three runnable educational prototypes with source and repeatable tests. Both GitHub Actions jobs passed on the first push-triggered run: Java 21 compilation/regression checks and Python 3.13 telemetry tests.
 
 ## 1. Secure Financial Transaction Platform (Java 21)
 - Thread-safe in-memory double-entry transfer ledger using `BigDecimal`.
@@ -18,7 +20,12 @@ Three runnable educational prototypes with source and repeatable tests.
 - Tracks accepted/rejected counts, duplicate events, out-of-order events, and device counts.
 - Scope: in-memory ingestion core. No deployed FastAPI service, durable queue, database, cloud deployment, or external monitoring stack is included.
 
-## Run validation
+## CI and validation
+- [Latest GitHub Actions run — all jobs successful](https://github.com/imvengeance-rp/resume_projects/actions/runs/50678244977)
+- [Detailed validation report](VALIDATION_REPORT.md)
+- [Workflow definition](.github/workflows/ci.yml)
+
+## Run validation locally
 
 ```bash
 cd transaction-platform
