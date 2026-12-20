@@ -10,7 +10,7 @@ trap cleanup EXIT
 wait_for() {
   local url="$1"
   for _ in $(seq 1 30); do
-    if curl --fail --silent "$url" >/dev/null; then return 0; fi
+    if curl --connect-timeout 2 --max-time 4 --fail --silent "$url" >/dev/null; then return 0; fi
     sleep 1
   done
   echo "Service did not become healthy: $url"
