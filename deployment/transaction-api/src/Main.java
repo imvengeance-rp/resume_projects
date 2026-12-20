@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.InetSocketAddress;
+import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
@@ -12,23 +13,39 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Properties;
 import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class Main {
-  private static final Pattern FIELD = Pattern.compile("\"%s\"\\s*:\\s*\"([^\"]+)\"");
-  private static String databaseUrl() {
-    String url = System.getenv("DATABASE_URL");
-    if (url == null || url.isBlank()) throw new IllegalStateException("DATABASE_URL is required");
-    if (url.startsWith("postgres://")) url = "jdbc:" + url.replaceFirst("^postgres://", "postgresql://");
-    else if (url.startsWith("postgresql://")) url = "jdbc:" + url;
-    if (!url.startsWith("jdbc:postgresql:")) throw new IllegalStateException("DATABASE_URL must be a PostgreSQL URL");
-    url = url.replace("channel_binding=", "channelBinding=");
-    if (!url.contains("sslmode=")) url += (url.contains("?") ? "&" : "?") + "sslmode=require";
-    return url;
+  private static Connection db() throws SQLException {
+    String raw=System.getenv("DATABASE_URL");
+    if(raw==null||raw.isBlank()) throw new SQLException("DATABASE_URL is required");
+    if(raw.startsWith("jdbc:postgresql:")) return DriverManager.getConnection(raw);
+    if(raw.startsWith("postgres://")) raw="postgresql://"+raw.substring("postgres://".length());
+    URI uri;
+    try { uri=URI.create(raw); } catch(IllegalArgumentException e) { throw new SQLException("Invalid DATABASE_URL",e); }
+    if(!"postgresql".equals(uri.getScheme())||uri.getHost()==null) throw new SQLException("DATABASE_URL must be a PostgreSQL URI");
+    StringBuilder jdbc=new StringBuilder("jdbc:postgresql://").append(uri.getHost());
+    if(uri.getPort()!=-1) jdbc.append(':').append(uri.getPort());
+    jdbc.append(uri.getRawPath()==null?"/":uri.getRawPath());
+    String query=uri.getRawQuery();
+    if(query==null||!query.contains("sslmode=")) query=(query==null?"":query+"&")+"sslmode=require";
+    query=query.replace("channel_binding=","channelBinding=");
+    jdbc.append('?').append(query);
+    Properties props=new Properties();
+    String userInfo=uri.getUserInfo();
+    if(userInfo!=null) {
+      int separator=userInfo.indexOf(':');
+      if(separator<0) props.setProperty("user",userInfo);
+      else {
+        props.setProperty("user",userInfo.substring(0,separator));
+        props.setProperty("password",userInfo.substring(separator+1));
+      }
+    }
+    return DriverManager.getConnection(jdbc.toString(),props);
   }
-  private static Connection db() throws SQLException { return DriverManager.getConnection(databaseUrl()); }
   private static String field(String body, String name) {
     Matcher m = Pattern.compile("\"" + Pattern.quote(name) + "\"\\s*:\\s*\"([^\"]+)\"").matcher(body);
     return m.find() ? m.group(1) : null;
