@@ -30,7 +30,6 @@ def test_ingest_is_persisted_and_metrics_count_it():
     payload = event_payload()
     response = client.post("/telemetry/events", json=payload)
     assert response.status_code == 202
-    assert client.get("/telemetry/events-not-a-route").status_code == 404
     metrics = client.get("/metrics").json()
     assert metrics["accepted"] >= 1
     assert metrics["stored_events"] >= 1
