@@ -1,0 +1,51 @@
+name: Manual deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Deployment target
+        required: true
+        type: choice
+        options:
+          - render-telemetry
+          - oci-compose
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    if: ${{ inputs.target == 'render-telemetry' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy hook
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "RENDER_DEPLOY_HOOK secret is required"; exit 1
+          fi
+          curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK"
+
+  oci:
+    if: ${{ inputs.target == 'oci-compose' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy compose stack over SSH
+        env:
+          OCI_HOST: ${{ secrets.OCI_HOST }}
+          OCI_USER: ${{ secrets.OCI_USER }}
+          OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+          OCI_REPO_DIR: ${{ vars.OCI_REPO_DIR }}
+        run: |
+          set -eu
+          for name in OCI_HOST OCI_USER OCI_SSH_KEY OCI_REPO_DIR; do
+            eval "value=\$$name"
+            if [ -z "$value" ]; then echo "$name is required"; exit 1; fi
+          done
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$OCI_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$OCI_HOST" >> ~/.ssh/known_hosts
+          ssh "$OCI_USER@$OCI_HOST" "cd '$OCI_REPO_DIR' && git pull --ff-only && docker compose -f deployment/docker-compose.yml up -d --build"
