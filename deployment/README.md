@@ -1,7 +1,21 @@
 # Deployment guide
 
+## PostgreSQL persistence (Neon)
+
+The transaction, matching, and telemetry APIs now use PostgreSQL. Create a Neon database and run [the idempotent schema](database/neon-schema.sql) in the Neon SQL Editor. Runtime services require a PostgreSQL connection URL in the environment variable `DATABASE_URL`.
+
+Use Neon's pooled connection string for web services where available. Keep the URL private; configure it as a secret environment variable independently on:
+- Railway `transaction-api`
+- Railway `matching-api`
+- Render `telemetry-api` (or the Railway telemetry service if that is the active host)
+
+The JDBC services accept Neon `postgresql://` URLs and add `sslmode=require` if it is absent. Python psycopg accepts Neon's standard PostgreSQL URL. Never commit credentials or paste them into source files.
+
+The transaction service locks both account rows in a stable order, updates balances, and inserts the transaction in one database transaction. The matching service stores accepted orders and reads them back in ID order; it is still an order-acceptance demo, not a matching/fill engine. Telemetry events are stored with a unique event ID; duplicate and invalid-timezone attempts are counted in a persistent rejection table.
+
 ## Local Docker Compose
-From the repository root:
+
+Set `DATABASE_URL` in your shell and ensure the Neon schema has been applied, then run:
 
 ```sh
 docker compose -f deployment/docker-compose.yml up --build
@@ -11,8 +25,7 @@ docker compose -f deployment/docker-compose.yml up --build
 - Matching API: http://localhost:8082/health
 - Telemetry API: http://localhost:8000/health and http://localhost:8000/docs
 
-## Free managed hosting: Railway
-Use Railway Free instead of an Oracle Cloud VM. Railway's Free plan currently includes a monthly usage allowance and supports up to three services in one project; services sleep when idle and stop when the monthly allowance is exhausted. Check the current account usage before deploying.
+## Railway hosting
 
 Create three Railway services from this repository:
 
@@ -22,27 +35,16 @@ Create three Railway services from this repository:
 | matching-api | `deployment/matching-api/Dockerfile` | `/health` |
 | telemetry-api | `deployment/telemetry-api/Dockerfile` | `/health` |
 
-For each service:
-1. Connect the GitHub repository and select the deployment branch.
-2. Set the builder to Dockerfile and enter the corresponding path above.
-3. Set the health check path to `/health`.
-4. Ensure the app listens on `0.0.0.0` and uses Railway's injected `PORT` environment variable.
-5. Deploy, then verify the generated `*.up.railway.app` URL with `/health`.
-
-The two Java service templates are in `deployment/railway/`. For telemetry, use the Dockerfile path above. No Oracle VM, SSH key, or OCI account is required.
+For each service, configure the Dockerfile path, set `DATABASE_URL` as a secret, set the health check path to `/health`, and ensure the service listens on `0.0.0.0` using the injected `PORT`. Deploy and verify the public health URL. Hosting and database usage may incur charges depending on current plan allowances.
 
 ## Optional Render hosting
-The Render Blueprint in `deployment/render.yaml` deploys the telemetry API only. Render Free web services share 750 instance-hours per workspace each month and spin down after 15 minutes without traffic. Use this as an alternative/demo endpoint, not as a promise of three always-on free services.
+
+The Render Blueprint in `deployment/render.yaml` deploys the telemetry API. Add `DATABASE_URL` as a secret environment variable on the Render service before deploying the PostgreSQL-backed version. Render Free services may spin down when idle.
 
 ## Scope and security
-These are portfolio demonstration APIs, not production financial, exchange, or telemetry services. All application state is in memory and resets on restart. The matching API accepts and lists orders but does not execute matches; the transaction API is an illustrative in-memory transfer adapter and is not connected to the original ledger implementation; the telemetry API is an illustrative FastAPI ingestion adapter and is not connected to the original ingestion implementation. No authentication, durable persistence, rate limiting, or production observability is supplied. Never send real financial or sensitive data.
 
-## Deployment status
-Publishing deployment configuration does not itself provision hosting. Create the Railway services in your account and authorize the repository connection. Live URLs are added only after a real deployment and health check.
+These are portfolio demonstration APIs, not production financial, exchange, or telemetry services. Persistence is now durable in PostgreSQL, but authentication, authorization, idempotency keys for money transfers, rate limiting, secrets rotation, and production-grade observability are not supplied. Never send real financial or sensitive data. The transaction API is a demo ledger adapter; the matching API accepts and lists orders but does not execute matches.
 
-## CI/CD setup
-The repository CI workflow compiles the Java adapters, runs Java HTTP smoke checks, runs the telemetry API tests, and builds the three Docker images on pushes and pull requests.
+## CI/CD
 
-A separate manual workflow is available at **Actions → Manual deployment** for the optional Render telemetry deploy hook. Add repository secret `RENDER_DEPLOY_HOOK` using the deploy hook URL from your Render service.
-
-Do not put credentials in source control. Railway account, project, environment, and service identifiers are account-specific and are not committed.
+GitHub Actions starts a disposable PostgreSQL 16 service, applies the schema, runs Java HTTP integration checks and telemetry API tests against it, and builds all three containers. Production credentials are not used in CI.
