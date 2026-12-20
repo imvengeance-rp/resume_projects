@@ -38,14 +38,16 @@ jobs:
           OCI_USER: ${{ secrets.OCI_USER }}
           OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
           OCI_REPO_DIR: ${{ vars.OCI_REPO_DIR }}
+          OCI_KNOWN_HOSTS: ${{ secrets.OCI_KNOWN_HOSTS }}
         run: |
           set -eu
-          for name in OCI_HOST OCI_USER OCI_SSH_KEY OCI_REPO_DIR; do
+          for name in OCI_HOST OCI_USER OCI_SSH_KEY OCI_REPO_DIR OCI_KNOWN_HOSTS; do
             eval "value=\$$name"
             if [ -z "$value" ]; then echo "$name is required"; exit 1; fi
           done
           install -m 700 -d ~/.ssh
           printf '%s\n' "$OCI_SSH_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "$OCI_HOST" >> ~/.ssh/known_hosts
+          printf '%s\n' "$OCI_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
           ssh "$OCI_USER@$OCI_HOST" "cd '$OCI_REPO_DIR' && git pull --ff-only && docker compose -f deployment/docker-compose.yml up -d --build"
