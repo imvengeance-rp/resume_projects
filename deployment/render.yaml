@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: resume-telemetry-api
+    runtime: docker
+    dockerContext: .
+    dockerfilePath: ./deployment/telemetry-api/Dockerfile
+    healthCheckPath: /health
