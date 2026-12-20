@@ -2,7 +2,7 @@ name: Portfolio CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/deployable-api-platform]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   java-projects:
-    name: Java 21 - compile and regression tests
+    name: Java 21 - core regression tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +38,7 @@ jobs:
         run: java -cp out com.ayush.matching.MatchingEngineTest
 
   python-project:
-    name: Python 3.13 - telemetry tests
+    name: Python 3.13 - telemetry core tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -50,3 +50,30 @@ jobs:
       - name: Run telemetry test suite
         working-directory: telemetry-platform
         run: python -m pytest -q
+
+  deployment-adapters:
+    name: Deployment adapters - compile, API tests and container builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile Java HTTP adapters
+        run: |
+          javac --add-modules jdk.httpserver -d /tmp/transaction deployment/transaction-api/src/Main.java
+          javac --add-modules jdk.httpserver -d /tmp/matching deployment/matching-api/src/Main.java
+      - name: Install API test dependencies
+        run: python -m pip install -r deployment/telemetry-api/requirements.txt
+      - name: Test telemetry API
+        working-directory: deployment/telemetry-api
+        run: python -m pytest -q
+      - name: Build all deployment containers
+        run: |
+          docker build -t portfolio-transaction-api deployment/transaction-api
+          docker build -t portfolio-matching-api deployment/matching-api
+          docker build -t portfolio-telemetry-api deployment/telemetry-api
