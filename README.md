@@ -41,3 +41,32 @@ python -m pytest -q
 ```
 
 The Java code uses only the JDK and therefore compiles without Maven or external downloads. Python tests require pytest.
+
+
+## Deployment adapters (portfolio demonstrations)
+
+The `deployment/` directory adds three independently runnable HTTP adapters and container definitions. These are explicitly demonstration adapters, not production replacements for the original in-memory cores:
+
+- [Deployment guide](deployment/README.md)
+- [Transaction API](deployment/transaction-api/README.md)
+- [Matching API](deployment/matching-api/README.md)
+- [Telemetry API](deployment/telemetry-api/README.md)
+- [Docker Compose](deployment/docker-compose.yml)
+- [Render Blueprint](deployment/render.yaml)
+- [Railway service configurations](deployment/railway/)
+
+### Local container run
+
+```sh
+docker compose -f deployment/docker-compose.yml up --build
+```
+
+The APIs listen locally on ports 8081 (transaction), 8082 (matching), and 8000 (telemetry). The telemetry API exposes interactive OpenAPI docs at `/docs`.
+
+
+- [Manual Render / OCI deployment workflow](.github/workflows/deploy.yml)
+- [Deployment CI workflow](.github/workflows/ci.yml)
+
+### Hosting status
+
+Deployment manifests and Docker build steps in CI are included; container builds are not yet locally verified in this environment. No Render, Railway, or OCI resources have been provisioned and no live endpoint is claimed. Follow the [deployment guide](deployment/README.md) to create hosting resources in your accounts. The adapters use in-memory state and are not suitable for real financial, trading, or sensitive telemetry workloads.
