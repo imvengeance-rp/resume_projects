@@ -67,6 +67,8 @@ jobs:
         run: |
           javac --add-modules jdk.httpserver -d /tmp/transaction deployment/transaction-api/src/Main.java
           javac --add-modules jdk.httpserver -d /tmp/matching deployment/matching-api/src/Main.java
+      - name: Smoke test Java HTTP adapters
+        run: bash deployment/smoke-test.sh
       - name: Install API test dependencies
         run: python -m pip install -r deployment/telemetry-api/requirements.txt
       - name: Test telemetry API
