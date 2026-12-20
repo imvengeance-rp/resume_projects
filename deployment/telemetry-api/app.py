@@ -85,7 +85,7 @@ def ingest(event: Event):
 def metrics():
     try:
         with connect() as conn:
-            stored = conn.execute("SELECT COUNT(*) AS count FROM telemetry_events").fetchone()["count"]
+            stored = conn.execute("SELECT COUNT(*) AS count FROM telemetry_events").fetchone()[0]
             rejected = conn.execute("SELECT COUNT(*) AS count FROM telemetry_rejections").fetchone()["count"]
         return {"accepted": stored, "rejected": rejected, "stored_events": stored}
     except Exception:
