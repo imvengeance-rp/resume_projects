@@ -1,0 +1,4 @@
+{"event_id":"EVT-2001","work_order_id":"WO-2001","serial_number":"SN-A1001","event_type":"work_order_started","status":"in_progress","quantity":12,"occurred_at":"2026-12-21T08:15:00Z","site":"BLR-01"}
+{"event_id":"EVT-2002","work_order_id":"WO-2001","serial_number":"SN-A1001","event_type":"quality_check","status":"passed","quantity":12,"occurred_at":"2026-12-21T08:40:00Z","site":"BLR-01"}
+{"event_id":"EVT-2003","work_order_id":"WO-2002","serial_number":"SN-B2002","event_type":"work_order_blocked","status":"blocked","quantity":4,"occurred_at":"2026-12-21T09:05:00Z","site":"BLR-02"}
+{"event_id":"EVT-2004","work_order_id":"WO-2003","serial_number":"SN-C3003","event_type":"work_order_completed","status":"completed","quantity":8,"occurred_at":"2026-12-21T09:35:00Z","site":"BLR-01"}
