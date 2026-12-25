@@ -34,7 +34,8 @@ python -m pytest -q
 |---|---|---|
 | `get_operations_summary` | Counts work orders by status and incident severity | Read-only |
 | `search_incidents` | Filter incidents by severity, status, or text | Read-only |
-| `get_work_order` | Retrieve one work order by ID | Read-only |\n| `get_work_order_context` | Correlate a work order with linked incidents | Read-only |
+| `get_work_order` | Retrieve one work order by ID | Read-only |
+| `get_work_order_context` | Correlate a work order with linked incidents | Read-only |
 | `get_triage_guidance` | Return a controlled checklist for an incident category | Read-only |
 
 ## Operational scenarios\n- **Critical equipment outage:** find an open critical availability incident, retrieve the linked work order, and return a bounded first-response checklist.\n- **Manufacturing data discrepancy:** search high-severity data-quality incidents, inspect the affected order, and compare its recorded issue with the incident summary.\n- **Integration delay:** filter integration incidents and use the approved checklist to check endpoint health, sanitized response metadata, retry behavior, and escalation ownership.\n\n## Security and scope
