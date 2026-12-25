@@ -79,6 +79,7 @@ Deployment manifests and Docker build steps in CI are included; container builds
 - Includes requirements traceability, UAT scenarios, a Linux investigation runbook, GDPR-aware data-minimization guidance, and API/Kafka/MCP integration design notes.
 - [Project documentation](manufacturing-ops-analytics/README.md)
 - [Manufacturing Ops CI workflow](.github/workflows/manufacturing-ops-analytics.yml)
+- [Successful PostgreSQL 16 SQL integration run](https://github.com/imvengeance-rp/resume_projects/actions/runs/51846761380)
 
 The manufacturing project uses synthetic data. Kafka and MCP are documented extension patterns, not deployed integrations. Python validation and PostgreSQL SQL execution are verified in GitHub Actions; this does not represent a production manufacturing database integration.
 
