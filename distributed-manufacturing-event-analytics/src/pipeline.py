@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -95,6 +96,22 @@ def publish_file(path: str) -> int:
     finally:
         producer.close()
     return sent
+
+
+def index_with_retry(es: Any, event: dict[str, Any], attempts: int = 3) -> None:
+    """Index one event with bounded exponential backoff; raise after final failure."""
+    if attempts < 1:
+        raise ValueError("attempts_must_be_positive")
+    last_error = None
+    for attempt in range(attempts):
+        try:
+            es.index(index=INDEX, id=elastic_document_id(event), document=event)
+            return
+        except Exception as exc:
+            last_error = exc
+            if attempt + 1 < attempts:
+                time.sleep(0.1 * (2 ** attempt))
+    raise RuntimeError("elasticsearch_index_failed_after_retries") from last_error
 
 
 def consume_messages(max_messages: int = 0) -> dict[str, int]:
