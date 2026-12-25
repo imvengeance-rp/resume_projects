@@ -47,7 +47,7 @@ A collection of runnable software, data-quality, cloud API, manufacturing analyt
 - Detects duplicate instruments, invalid and stale prices, future-dated records, and vendor/internal price breaks.
 - Produces EOD quality-exception and reconciliation CSV reports.
 - Includes fixed-income coupon, dirty-price, accrued-interest, clean-price, and YTM calculations using Decimal arithmetic.
-- Uses synthetic demonstration prices; no live vendor feed or production market-data connection is configured.
+- **Verified:** 25 tests passed on each of Python 3.10, 3.11, and 3.12 (75 executions) in [CI run 51856451346](https://github.com/imvengeance-rp/resume_projects/actions/runs/51856451346). Uses synthetic demonstration prices; no live vendor feed or production market-data connection is configured.
 - [Project documentation and source code](multi-asset-pricing-analytics/README.md)
 
 ## CI and verification
