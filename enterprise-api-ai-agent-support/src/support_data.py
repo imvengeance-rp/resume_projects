@@ -39,9 +39,9 @@ def operations_summary() -> dict[str, Any]:
 def search_incidents(severity: str | None = None, status: str | None = None,
                      text: str = "", limit: int = 10) -> list[dict[str, str]]:
     limit = _bounded_limit(limit)
-    if severity is not None and severity not in SEVERITIES:
+    if severity is not None and (not isinstance(severity, str) or severity not in SEVERITIES):
         raise ValueError("unsupported severity")
-    if status is not None and status not in STATUSES:
+    if status is not None and (not isinstance(status, str) or status not in STATUSES):
         raise ValueError("unsupported status")
     if not isinstance(text, str) or len(text) > 120:
         raise ValueError("text must be a string of at most 120 characters")
@@ -70,6 +70,20 @@ def triage_guidance(category: str) -> dict[str, Any]:
         "integration": ["Check endpoint health and response codes", "Review sanitized request and response metadata",
                         "Verify retry and idempotency behavior", "Escalate persistent failures to the API owner"],
     }
-    if category not in guidance:
+    if not isinstance(category, str) or category not in guidance:
         raise ValueError("unsupported category")
     return {"category": category, "steps": guidance[category]}
+
+
+
+def work_order_context(work_order_id: str) -> dict[str, Any] | None:
+    """Return one work order with its linked incidents for cross-system triage."""
+    order = get_work_order(work_order_id)
+    if order is None:
+        return None
+    linked = [
+        row for row in _read_csv("incidents.csv")
+        if row["work_order_id"] == work_order_id
+    ]
+    return {"work_order": order, "related_incidents": linked,
+            "related_incident_count": len(linked)}
