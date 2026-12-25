@@ -96,8 +96,8 @@ The MCP server and its local tools are implemented; it is not connected to enter
 ## 6. Distributed Manufacturing Event Analytics (Python, Kafka-compatible streaming, Elasticsearch)
 - Implements a Python producer/consumer pipeline for manufacturing work-order events using Kafka-compatible Redpanda and Elasticsearch.
 - Validates and normalizes event payloads, uses event IDs as idempotent Elasticsearch document IDs, and supports exact work-order history searches.
-- Includes Docker Compose services, synthetic JSONL events, explicit Elasticsearch mappings, and unit tests for validation and query behavior.
+- Includes Docker Compose services, synthetic JSONL events, explicit Elasticsearch mappings, and 11 unit tests for validation and query behavior. GitHub Actions also verifies live Redpanda-to-Elasticsearch flow: four events published, four indexed with zero rejections, index count four, and two matching `WO-2001` search results.
 - [Project documentation](distributed-manufacturing-event-analytics/README.md)
 - [Analytics CI workflow](.github/workflows/distributed-manufacturing-analytics.yml)
 
-The Kafka and Elasticsearch clients and local Docker Compose stack are included in source. GitHub CI validates the pipeline logic and sample data without provisioning broker/search services; live end-to-end indexing must be verified by running Docker Compose locally.
+The Kafka and Elasticsearch integration is verified end-to-end in GitHub Actions using ephemeral Redpanda and Elasticsearch containers. No persistent production infrastructure or enterprise data source is provisioned.
