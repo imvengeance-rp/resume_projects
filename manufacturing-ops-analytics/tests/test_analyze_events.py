@@ -21,7 +21,7 @@ class AnalyzeEventsTests(unittest.TestCase):
                "work_center":"TEST","event_time":"2026-12-20T08:00:00Z",
                "status":"COMPLETED","defect_code":"","quantity":"2"}
         _, exceptions = analyze([row, row])
-        self.assertIn("duplicate_event_id", exceptions[1]["issues"])
+        self.assertIn("duplicate_event_id", exceptions[0]["issues"])
 
     def test_missing_serial_and_invalid_status_are_flagged(self):
         row = {"event_id":"E2","serial_number":"","site":"BLR",
