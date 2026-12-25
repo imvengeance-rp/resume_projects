@@ -2,7 +2,7 @@
 
 [![Portfolio CI](https://github.com/imvengeance-rp/resume_projects/actions/workflows/ci.yml/badge.svg)](https://github.com/imvengeance-rp/resume_projects/actions/workflows/ci.yml)
 
-Three runnable educational prototypes with source and repeatable tests. Both GitHub Actions jobs passed on the first push-triggered run: Java 21 compilation/regression checks and Python 3.13 telemetry tests.
+Six runnable educational and operational-support prototypes with source, documentation, and repeatable CI validation. Both GitHub Actions jobs passed on the first push-triggered run: Java 21 compilation/regression checks and Python 3.13 telemetry tests.
 
 ## 1. Secure Financial Transaction Platform (Java 21)
 - Thread-safe in-memory double-entry transfer ledger using `BigDecimal`.
@@ -84,9 +84,9 @@ The manufacturing project uses synthetic data. Kafka and MCP are documented exte
 
 
 ## 5. Enterprise API & AI Agent Support Server (Python, MCP)
-- Implements a Python MCP stdio server with four read-only tools for operational summaries, incident search, work-order lookup, and triage guidance.
-- Adds bounded inputs, allow-listed filters, deterministic responses, and metadata-only audit logging.
-- Includes synthetic operational data, six unit tests, and a GitHub Actions workflow that installs the MCP SDK, runs tests, and smoke-tests server registration.
+- Implements a Python MCP stdio server with five read-only tools for operational summaries, incident search, work-order lookup, cross-record work-order/incident correlation, and triage guidance.
+- Adds strict type validation, bounded inputs, allow-listed filters, cross-record operational triage, and metadata-only success/failure audit logging.
+- Includes synthetic operational data, 20 unit tests covering malformed input, linked-incident context, and audit-log redaction, plus GitHub Actions CI and an MCP server smoke test.
 - [Project documentation](enterprise-api-ai-agent-support/README.md)
 - [MCP CI workflow](.github/workflows/enterprise-support-mcp.yml)
 
@@ -96,7 +96,7 @@ The MCP server and its local tools are implemented; it is not connected to enter
 ## 6. Distributed Manufacturing Event Analytics (Python, Kafka-compatible streaming, Elasticsearch)
 - Implements a Python producer/consumer pipeline for manufacturing work-order events using Kafka-compatible Redpanda and Elasticsearch.
 - Validates and normalizes event payloads, uses event IDs as idempotent Elasticsearch document IDs, and supports exact work-order history searches.
-- Includes Docker Compose services, synthetic JSONL events, explicit Elasticsearch mappings, bounded exponential-backoff retries, and 16 unit tests covering validation, search, retry recovery/exhaustion, and benchmark generation. GitHub Actions verifies live Redpanda-to-Elasticsearch flow and a 100-event synthetic benchmark: 100 published, 100 indexed, zero rejected; measured 119.05 publish events/second and 89.29 consume-and-index events/second on one ephemeral GitHub-hosted runner.
+- Includes Docker Compose services, synthetic JSONL events, explicit Elasticsearch mappings, bounded exponential-backoff retries, and 14 unit tests covering validation, search, retry recovery/exhaustion, and benchmark generation. GitHub Actions verifies live Redpanda-to-Elasticsearch flow and a 100-event synthetic benchmark: 100 published, 100 indexed, zero rejected; measured 119.05 publish events/second and 89.29 consume-and-index events/second on one ephemeral GitHub-hosted runner.
 - [Project documentation](distributed-manufacturing-event-analytics/README.md)
 - [Analytics CI workflow](.github/workflows/distributed-manufacturing-analytics.yml)
 
