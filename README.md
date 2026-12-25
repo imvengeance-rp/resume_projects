@@ -91,3 +91,13 @@ The manufacturing project uses synthetic data. Kafka and MCP are documented exte
 - [MCP CI workflow](.github/workflows/enterprise-support-mcp.yml)
 
 The MCP server and its local tools are implemented; it is not connected to enterprise APIs or a production MCP client. Data is synthetic and all tools are read-only.
+
+
+## 6. Distributed Manufacturing Event Analytics (Python, Kafka-compatible streaming, Elasticsearch)
+- Implements a Python producer/consumer pipeline for manufacturing work-order events using Kafka-compatible Redpanda and Elasticsearch.
+- Validates and normalizes event payloads, uses event IDs as idempotent Elasticsearch document IDs, and supports exact work-order history searches.
+- Includes Docker Compose services, synthetic JSONL events, explicit Elasticsearch mappings, and unit tests for validation and query behavior.
+- [Project documentation](distributed-manufacturing-event-analytics/README.md)
+- [Analytics CI workflow](.github/workflows/distributed-manufacturing-analytics.yml)
+
+The Kafka and Elasticsearch clients and local Docker Compose stack are included in source. GitHub CI validates the pipeline logic and sample data without provisioning broker/search services; live end-to-end indexing must be verified by running Docker Compose locally.
