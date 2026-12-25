@@ -30,4 +30,4 @@ All included prices are **synthetic demonstration data**, not live market data o
     ├── tests/
     └── pyproject.toml
 
-CI tests run on Python 3.10, 3.11, and 3.12. Test counts and outcomes are available from GitHub Actions.
+**Verified:** 25 tests passed on each of Python 3.10, 3.11, and 3.12 (75 test executions) in [GitHub Actions run 51856451346](https://github.com/imvengeance-rp/resume_projects/actions/runs/51856451346).
