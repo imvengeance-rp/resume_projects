@@ -37,14 +37,15 @@ CREATE INDEX IF NOT EXISTS idx_price_history_asset_time
 
 -- 1. Vendor-versus-internal reconciliation.
 -- Returns matched instruments, missing records, and price breaks. The
--- tolerance is supplied as :tolerance; prices are cast for this SQL report.
+-- tolerance is supplied as :tolerance. Round the absolute difference to six
+-- decimal places before comparison to avoid binary floating-point edge errors.
 WITH combined AS (
     SELECT v.instrument_id, v.asset_class, v.currency,
            CAST(v.price AS REAL) AS vendor_price,
            CAST(i.price AS REAL) AS internal_price,
            v.as_of AS vendor_as_of, i.as_of AS internal_as_of,
            CASE WHEN i.instrument_id IS NULL THEN 'missing_internal'
-                WHEN ABS(CAST(v.price AS REAL) - CAST(i.price AS REAL)) > :tolerance
+                WHEN ROUND(ABS(CAST(v.price AS REAL) - CAST(i.price AS REAL)), 6) > :tolerance
                     THEN 'price_break'
                 ELSE 'match' END AS reconciliation_status
     FROM vendor_prices v
@@ -105,24 +106,40 @@ FROM movements
 WHERE ABS(return_fraction) >= :move_threshold
 ORDER BY ABS(return_fraction) DESC, instrument_id;
 
--- 4. Feed freshness monitoring. :as_of_utc is an ISO-8601 UTC timestamp;
--- :max_age_hours defines the permitted feed age.
+-- 4. Feed freshness monitoring. Count only the latest row per instrument and
+-- source, matching Query 2's definition of the current feed observation.
+-- :as_of_utc is an ISO-8601 UTC timestamp; :max_age_hours defines the limit.
+WITH ranked AS (
+    SELECT instrument_id, asset_class, currency, price, source, as_of,
+           ROW_NUMBER() OVER (
+               PARTITION BY instrument_id, source
+               ORDER BY as_of DESC
+           ) AS recency_rank
+    FROM price_history
+),
+latest AS (
+    SELECT instrument_id, asset_class, currency, price, source, as_of
+    FROM ranked
+    WHERE recency_rank = 1
+)
 SELECT source, asset_class, COUNT(*) AS instruments_checked,
        SUM(CASE
            WHEN (julianday(:as_of_utc) - julianday(as_of)) * 24 > :max_age_hours
            THEN 1 ELSE 0 END) AS stale_instruments,
        ROUND(MAX((julianday(:as_of_utc) - julianday(as_of)) * 24), 2)
            AS oldest_age_hours
-FROM price_history
+FROM latest
 GROUP BY source, asset_class
 ORDER BY stale_instruments DESC, source, asset_class;
 
--- 5. Daily control summary by asset class and currency.
-SELECT substr(as_of, 1, 10) AS pricing_date, asset_class, currency,
-       COUNT(DISTINCT instrument_id) AS instrument_count,
+-- 5. Daily control summary by instrument, asset class, and currency.
+-- Keeping instrument_id in the grouping avoids averaging unrelated instruments.
+SELECT substr(as_of, 1, 10) AS pricing_date, instrument_id,
+       asset_class, currency,
+       COUNT(*) AS observations,
        ROUND(AVG(CAST(price AS REAL)), 6) AS average_observed_price,
        MIN(CAST(price AS REAL)) AS minimum_price,
        MAX(CAST(price AS REAL)) AS maximum_price
 FROM price_history
-GROUP BY substr(as_of, 1, 10), asset_class, currency
-ORDER BY pricing_date DESC, asset_class, currency;
+GROUP BY substr(as_of, 1, 10), instrument_id, asset_class, currency
+ORDER BY pricing_date DESC, asset_class, instrument_id, currency;
