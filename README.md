@@ -81,3 +81,13 @@ Deployment manifests and Docker build steps in CI are included; container builds
 - [Manufacturing Ops CI workflow](.github/workflows/manufacturing-ops-analytics.yml)
 
 The manufacturing project uses synthetic data. Kafka and MCP are documented extension patterns, not deployed integrations. Run the included tests and sample workflow before using any project results as resume claims.
+
+
+## 5. Enterprise API & AI Agent Support Server (Python, MCP)
+- Implements a Python MCP stdio server with four read-only tools for operational summaries, incident search, work-order lookup, and triage guidance.
+- Adds bounded inputs, allow-listed filters, deterministic responses, and metadata-only audit logging.
+- Includes synthetic operational data, six unit tests, and a GitHub Actions workflow that installs the MCP SDK, runs tests, and smoke-tests server registration.
+- [Project documentation](enterprise-api-ai-agent-support/README.md)
+- [MCP CI workflow](.github/workflows/enterprise-support-mcp.yml)
+
+The MCP server and its local tools are implemented; it is not connected to enterprise APIs or a production MCP client. Data is synthetic and all tools are read-only.
