@@ -75,12 +75,12 @@ Deployment manifests and Docker build steps in CI are included; container builds
 ## 4. Manufacturing Operations Data Quality & Support Toolkit (Python, PostgreSQL)
 - Validates synthetic work-order events for missing fields, duplicate IDs, invalid serial formats, timestamps, statuses and quantities.
 - Generates machine-readable exception reports and operational summaries.
-- Includes PostgreSQL schema and analytical queries for throughput, work-in-progress, defect ratios, serial history and volume spikes.
+- Includes PostgreSQL schema and analytical queries for throughput, work-in-progress, defect ratios, serial history and volume spikes; all five SQL queries are now executed and asserted against a PostgreSQL 16 CI service using deterministic synthetic fixtures.
 - Includes requirements traceability, UAT scenarios, a Linux investigation runbook, GDPR-aware data-minimization guidance, and API/Kafka/MCP integration design notes.
 - [Project documentation](manufacturing-ops-analytics/README.md)
 - [Manufacturing Ops CI workflow](.github/workflows/manufacturing-ops-analytics.yml)
 
-The manufacturing project uses synthetic data. Kafka and MCP are documented extension patterns, not deployed integrations. Run the included tests and sample workflow before using any project results as resume claims.
+The manufacturing project uses synthetic data. Kafka and MCP are documented extension patterns, not deployed integrations. Python validation and PostgreSQL SQL execution are verified in GitHub Actions; this does not represent a production manufacturing database integration.
 
 
 ## 5. Enterprise API & AI Agent Support Server (Python, MCP)
