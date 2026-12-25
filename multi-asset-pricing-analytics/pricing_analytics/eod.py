@@ -1,9 +1,9 @@
 """End-of-day pricing workflow and exception export."""
 from __future__ import annotations
-import csv
 from pathlib import Path
 from datetime import datetime, timedelta
 from decimal import Decimal
+import pandas as pd
 from .ingestion import load_prices
 from .data_quality import inspect_prices
 from .reconciliation import reconcile
@@ -16,15 +16,10 @@ def run_eod(vendor_path: str | Path, internal_path: str | Path, output_dir: str 
     breaks = reconcile(vendor, internal, tolerance=tolerance)
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
-    with (out / "quality_exceptions.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=["instrument_id", "issue"])
-        writer.writeheader()
-        writer.writerows(quality)
-    with (out / "reconciliation.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=["instrument_id", "status", "absolute_difference"])
-        writer.writeheader()
-        for row in breaks:
-            writer.writerow({**row, "absolute_difference": row.get("absolute_difference", "")})
+    pd.DataFrame(quality, columns=["instrument_id", "issue"]).to_csv(
+        out / "quality_exceptions.csv", index=False)
+    pd.DataFrame(breaks, columns=["instrument_id", "status", "absolute_difference"]).to_csv(
+        out / "reconciliation.csv", index=False)
     return {"vendor_rows": len(vendor), "internal_rows": len(internal),
             "quality_exceptions": len(quality),
             "price_breaks": sum(r["status"] == "price_break" for r in breaks),
