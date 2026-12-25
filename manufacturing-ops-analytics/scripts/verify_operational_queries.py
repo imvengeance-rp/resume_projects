@@ -35,12 +35,13 @@ def main() -> None:
             ("EVT-10", "SN-00010", "BLR-01", "ASSEMBLY",
              "2026-12-09T09:00:00+00:00", "REJECTED", "DEF-01", 1),
         ])
-        conn.executemany(
-            """INSERT INTO manufacturing_events
+        with conn.cursor() as cursor:
+            cursor.executemany(
+                """INSERT INTO manufacturing_events
                (event_id, serial_number, site, work_center, event_time, status, defect_code, quantity)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
-            fixture,
-        )
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+                fixture,
+            )
 
         query_file = open(os.path.join(ROOT, "sql", "operational_queries.sql"), encoding="utf-8").read()
         results = []
