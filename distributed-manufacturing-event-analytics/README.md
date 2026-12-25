@@ -40,13 +40,14 @@ Redpanda exposes Kafka API at `localhost:9092`; Elasticsearch is available at `h
 pip install -r requirements.txt
 pytest -q
 ```
-The unit tests cover validation, deterministic document IDs, normalization, and query construction without requiring Docker. GitHub Actions also runs a live integration job that starts Redpanda and Elasticsearch, publishes the four sample events, consumes and indexes all four with zero rejections, verifies the index count is four, and confirms that searching `WO-2001` returns its two matching events. [Successful end-to-end workflow run](https://github.com/imvengeance-rp/resume_projects/actions/runs/51845544236).
+The unit tests cover validation, deterministic document IDs, normalization, query construction, retry recovery, retry exhaustion, and bounded benchmark generation without requiring Docker. The latest GitHub Actions integration starts Redpanda and Elasticsearch, publishes 100 deterministic events, consumes and indexes all 100 with zero rejections, verifies the Elasticsearch document count, and checks work-order search results. [Successful benchmark workflow run](https://github.com/imvengeance-rp/resume_projects/actions/runs/51845877648).
 
-## Operational considerations
+## Verified CI benchmark\n\nA 100-event synthetic workload was measured on a GitHub-hosted runner: 100 events published and indexed, zero rejected, 1.08 seconds to publish (92.59 events/second), and 1.52 seconds to consume and index (65.79 events/second). The CI artifact contains the raw measurement JSON. These are single-run indicative measurements on ephemeral CI infrastructure, not production capacity or a repeatable performance guarantee. [Benchmark workflow and artifact](https://github.com/imvengeance-rp/resume_projects/actions/runs/51845877648).\n\n## Operational considerations
 - Consumer group and offset behavior are configurable through environment variables.
 - Event IDs are used as Elasticsearch document IDs, making replayed indexing idempotent.
 - Invalid messages are skipped with structured reason codes; raw payloads are not logged.
 - Elasticsearch mappings are explicit for timestamps, quantities, statuses, and identifiers.
-- For production: add broker authentication/TLS, Elasticsearch credentials/TLS, dead-letter topics, schema registry, retry/backoff policy, bounded retention, monitoring, and access controls.
+- Elasticsearch indexing retries transient failures up to three times with exponential backoff; if all attempts fail, the consumer exits without committing offsets so the event can be redelivered.
+- For production: add broker authentication/TLS, Elasticsearch credentials/TLS, dead-letter topics, schema registry, bounded retention, monitoring, and access controls.
 
 This is an educational integration prototype, not a production manufacturing system. The broker-to-search flow is verified in an ephemeral GitHub Actions environment; no persistent external broker, Elasticsearch cluster, or enterprise source system is provisioned.
