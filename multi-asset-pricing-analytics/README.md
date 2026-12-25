@@ -9,10 +9,10 @@ A reproducible Python project demonstrating reference-price ingestion, schema va
 - **Reconciliation:** compares vendor and internal reference prices, flags missing records and price breaks, and applies a configurable Decimal tolerance.
 - **EOD workflow:** writes quality-exception and reconciliation CSV reports plus a machine-readable summary.
 - **Bond analytics:** calculates coupon payments, dirty price, accrued interest, clean price, and yield to maturity (YTM) using Decimal arithmetic and bisection.
-- **SQL analytics:** includes a reusable SQLite query pack for vendor/internal full-outer-join-style reconciliation, latest-record ranking with ROW_NUMBER, sequential price-movement detection with LAG, feed-freshness monitoring, and asset-class/currency aggregation.
+- **SQL analytics:** includes a reusable SQLite query pack for vendor/internal full-outer-join-style reconciliation, latest-record ranking with ROW_NUMBER, sequential price-movement detection with LAG, latest-row feed-freshness monitoring, and daily per-instrument pricing summaries.
 - **Automated tests:** exercises valid and invalid ingestion, quality boundaries, reconciliation, bond pricing, YTM round trips, and EOD report generation.
 
-Pandas handles CSV ingestion and report export. The application reconciliation routine executes a SQL join in an in-memory SQLite database. Additional analytical SQL examples are in [sql/analytics.sql](sql/analytics.sql); they are a query pack and are not included in the Python test count.
+Pandas handles CSV ingestion and report export. The application reconciliation routine executes a SQL join in an in-memory SQLite database. Additional analytical SQL examples are in [sql/analytics.sql](sql/analytics.sql); they are also exercised by dedicated SQLite regression tests.
 
 ## Run locally
 
