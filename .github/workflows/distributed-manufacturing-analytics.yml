@@ -32,3 +32,60 @@ jobs:
         run: python -c "from src.pipeline import normalize_event, build_search_query; assert build_search_query('WO-1')['query']"
       - name: Validate sample event file
         run: python -c "from src.pipeline import load_events, normalize_event; events=load_events('sample_data/events.jsonl'); assert len([normalize_event(e) for e in events]) == 4"
+
+  integration:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: distributed-manufacturing-event-analytics
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Start Redpanda and Elasticsearch
+        run: |
+          docker run -d --name redpanda -p 9092:9092 redpandadata/redpanda:v24.3.9 redpanda start --overprovisioned --smp 1 --memory 1G --reserve-memory 0M --node-id 0 --check=false --kafka-addr PLAINTEXT://0.0.0.0:9092 --advertise-kafka-addr PLAINTEXT://127.0.0.1:9092
+          docker run -d --name elasticsearch -p 9200:9200 -e discovery.type=single-node -e xpack.security.enabled=false -e ES_JAVA_OPTS="-Xms512m -Xmx512m" docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:9200 >/dev/null; then break; fi
+            sleep 5
+          done
+          curl -fsS http://localhost:9200
+          for i in $(seq 1 60); do
+            if python -c "import socket; s=socket.create_connection(('127.0.0.1',9092),2); s.close()" 2>/dev/null; then break; fi
+            sleep 2
+          done
+      - name: Publish sample events to Redpanda
+        env:
+          KAFKA_BOOTSTRAP_SERVERS: localhost:9092
+        run: python -m src.pipeline publish --file sample_data/events.jsonl
+      - name: Consume events and index into Elasticsearch
+        env:
+          KAFKA_BOOTSTRAP_SERVERS: localhost:9092
+          ELASTICSEARCH_URL: http://localhost:9200
+          KAFKA_GROUP_ID: github-actions-integration-${{ github.run_id }}
+        run: |
+          result=$(python -m src.pipeline consume --max-messages 4)
+          echo "$result"
+          python -c "import json,sys; r=json.loads(sys.argv[1]); assert r == {'indexed': 4, 'rejected': 0}, r" "$result"
+      - name: Verify indexed documents and work-order search
+        env:
+          ELASTICSEARCH_URL: http://localhost:9200
+        run: |
+          python -m src.pipeline search --work-order WO-2001 > /tmp/work-order-search.json
+          cat /tmp/work-order-search.json
+          python -c "import json; d=json.load(open('/tmp/work-order-search.json')); assert len(d) == 2; assert all(x['work_order_id']=='WO-2001' for x in d)"
+          curl -fsS 'http://localhost:9200/manufacturing-events/_count' > /tmp/es-count.json
+          cat /tmp/es-count.json
+          python -c "import json; assert json.load(open('/tmp/es-count.json'))['count'] == 4"
+      - name: Container logs on failure
+        if: failure()
+        run: |
+          docker logs redpanda || true
+          docker logs elasticsearch || true
+      - name: Stop integration containers
+        if: always()
+        run: docker rm -f redpanda elasticsearch || true
