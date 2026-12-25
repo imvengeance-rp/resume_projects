@@ -29,4 +29,4 @@ jobs:
       - name: Unit tests
         run: python -m pytest -q
       - name: MCP server import smoke test
-        run: python -c "from src.server import mcp; assert mcp.name == 'enterprise-operations-support'"
+        run: python -c "from src.server import mcp, get_work_order_context; assert mcp.name == 'enterprise-operations-support'; assert get_work_order_context('WO-1004')['related_incident_count'] == 1"
