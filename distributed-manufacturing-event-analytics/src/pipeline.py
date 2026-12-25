@@ -57,7 +57,7 @@ def elastic_document_id(event: dict[str, Any]) -> str:
 def build_search_query(work_order_id: str) -> dict[str, Any]:
     if not isinstance(work_order_id, str) or not work_order_id.strip() or len(work_order_id) > 100:
         raise ValueError("invalid_work_order_id")
-    return {"query": {"term": {"work_order_id.keyword": work_order_id}}, "sort": [{"occurred_at": "asc"}]}
+    return {"query": {"term": {"work_order_id": work_order_id}}, "sort": [{"occurred_at": "asc"}]}
 
 
 def load_events(path: str) -> list[dict[str, Any]]:
