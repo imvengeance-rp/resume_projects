@@ -70,3 +70,14 @@ The APIs listen locally on ports 8081 (transaction), 8082 (matching), and 8000 (
 ### Hosting status
 
 Deployment manifests and Docker build steps in CI are included; container builds are not yet locally verified in this environment. No Render, Railway, or OCI resources have been provisioned and no live endpoint is claimed. Follow the [deployment guide](deployment/README.md) to create hosting resources in your accounts. The adapters use in-memory state and are not suitable for real financial, trading, or sensitive telemetry workloads.
+
+
+## 4. Manufacturing Operations Data Quality & Support Toolkit (Python, PostgreSQL)
+- Validates synthetic work-order events for missing fields, duplicate IDs, invalid serial formats, timestamps, statuses and quantities.
+- Generates machine-readable exception reports and operational summaries.
+- Includes PostgreSQL schema and analytical queries for throughput, work-in-progress, defect ratios, serial history and volume spikes.
+- Includes requirements traceability, UAT scenarios, a Linux investigation runbook, GDPR-aware data-minimization guidance, and API/Kafka/MCP integration design notes.
+- [Project documentation](manufacturing-ops-analytics/README.md)
+- [Manufacturing Ops CI workflow](.github/workflows/manufacturing-ops-analytics.yml)
+
+The manufacturing project uses synthetic data. Kafka and MCP are documented extension patterns, not deployed integrations. Run the included tests and sample workflow before using any project results as resume claims.
