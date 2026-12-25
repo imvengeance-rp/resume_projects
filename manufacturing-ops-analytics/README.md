@@ -10,7 +10,7 @@ A portfolio project demonstrating practical workflows relevant to enterprise man
 - Documents UAT scenarios, requirements traceability, SOPs, incident triage, and privacy controls.
 
 ## Quick start
-Requires Python 3.10+; runtime uses only the Python standard library.
+Requires Python 3.10+. The event validator uses only the Python standard library; the PostgreSQL CI verifier uses `psycopg` (installed from `requirements.txt`).
 
 ```bash
 cd manufacturing-ops-analytics
