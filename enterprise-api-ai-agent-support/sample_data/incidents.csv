@@ -1,0 +1,4 @@
+incident_id,severity,status,category,summary,work_order_id,created_at
+INC-501,critical,open,availability,Test station unavailable,WO-1004,2026-12-20T11:55:00Z
+INC-502,high,investigating,data_quality,Missing component scan,WO-1001,2026-12-20T09:00:00Z
+INC-503,medium,resolved,integration,Label verification delay,WO-1002,2026-12-20T09:45:00Z
