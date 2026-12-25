@@ -58,29 +58,62 @@ jobs:
             if python -c "import socket; s=socket.create_connection(('127.0.0.1',9092),2); s.close()" 2>/dev/null; then break; fi
             sleep 2
           done
-      - name: Publish sample events to Redpanda
+      - name: Generate benchmark workload and publish to Redpanda
         env:
           KAFKA_BOOTSTRAP_SERVERS: localhost:9092
-        run: python -m src.pipeline publish --file sample_data/events.jsonl
-      - name: Consume events and index into Elasticsearch
+        run: |
+          python scripts/generate_benchmark_events.py --count 100 --output /tmp/benchmark_events.jsonl
+          /usr/bin/time -f "%e" -o /tmp/publish_seconds python -m src.pipeline publish --file /tmp/benchmark_events.jsonl
+      - name: Consume with retry and index into Elasticsearch
         env:
           KAFKA_BOOTSTRAP_SERVERS: localhost:9092
           ELASTICSEARCH_URL: http://localhost:9200
           KAFKA_GROUP_ID: github-actions-integration-${{ github.run_id }}
         run: |
-          result=$(python -m src.pipeline consume --max-messages 4)
-          echo "$result"
-          python -c "import json,sys; r=json.loads(sys.argv[1]); assert r == {'indexed': 4, 'rejected': 0}, r" "$result"
-      - name: Verify indexed documents and work-order search
+          /usr/bin/time -f "%e" -o /tmp/consume_seconds python -m src.pipeline consume --max-messages 100 | tee /tmp/consume-result.json
+          python -c "import json; r=json.load(open('/tmp/consume-result.json')); assert r == {'indexed': 100, 'rejected': 0}, r"
+      - name: Verify indexed documents and record measured throughput
         env:
           ELASTICSEARCH_URL: http://localhost:9200
         run: |
-          python -m src.pipeline search --work-order WO-2001 > /tmp/work-order-search.json
-          cat /tmp/work-order-search.json
-          python -c "import json; d=json.load(open('/tmp/work-order-search.json')); assert len(d) == 2; assert all(x['work_order_id']=='WO-2001' for x in d)"
+          python -m src.pipeline search --work-order WO-BENCH-001 > /tmp/work-order-search.json
+          python -c "import json; d=json.load(open('/tmp/work-order-search.json')); assert len(d) == 10; assert all(x['work_order_id']=='WO-BENCH-001' for x in d)"
           curl -fsS 'http://localhost:9200/manufacturing-events/_count' > /tmp/es-count.json
-          cat /tmp/es-count.json
-          python -c "import json; assert json.load(open('/tmp/es-count.json'))['count'] == 4"
+          python -c "import json; assert json.load(open('/tmp/es-count.json'))['count'] == 100"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          publish = float(Path("/tmp/publish_seconds").read_text().strip())
+          consume = float(Path("/tmp/consume_seconds").read_text().strip())
+          count = 100
+          metrics = {
+              "events": count,
+              "indexed": 100,
+              "rejected": 0,
+              "publish_seconds": publish,
+              "consume_and_index_seconds": consume,
+              "publish_events_per_second": round(count / max(publish, 0.001), 2),
+              "index_events_per_second": round(count / max(consume, 0.001), 2),
+          }
+          Path("benchmark-results.json").write_text(json.dumps(metrics, indent=2) + "\\n")
+          summary = [
+              "### Streaming integration benchmark",
+              f"- Events published/indexed: {count}/{metrics['indexed']}",
+              f"- Rejected: {metrics['rejected']}",
+              f"- Publish duration: {publish:.3f}s ({metrics['publish_events_per_second']} events/s)",
+              f"- Consume + index duration: {consume:.3f}s ({metrics['index_events_per_second']} events/s)",
+              "- Work-order search: 10 matching records returned (Elasticsearch default page size).",
+              "- Measurements are from an ephemeral GitHub-hosted runner and are indicative, not production capacity results."
+          ]
+          Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]).write_text("\\n".join(summary) + "\\n")
+          print(json.dumps(metrics, indent=2))
+          PY
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@v4
+        with:
+          name: distributed-manufacturing-benchmark
+          path: distributed-manufacturing-event-analytics/benchmark-results.json
+          if-no-files-found: error
       - name: Container logs on failure
         if: failure()
         run: |
