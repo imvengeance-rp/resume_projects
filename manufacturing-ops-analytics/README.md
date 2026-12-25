@@ -21,10 +21,10 @@ python src/analyze_events.py --input sample_data/work_orders.csv --output-dir ou
 Expected sample run: 10 source rows, 1 duplicate event, 1 invalid status, 1 missing serial number; the tool writes `output/exceptions.csv` and `output/summary.json`. Counts are deterministic for the bundled synthetic dataset.
 
 ## SQL
-Run `sql/schema.sql` and then queries in `sql/operational_queries.sql` against PostgreSQL. The SQL is written for PostgreSQL 14+.
+Run `sql/schema.sql` and then queries in `sql/operational_queries.sql` against PostgreSQL 14+. GitHub Actions now starts a PostgreSQL 16 service, loads deterministic fixtures, executes all five operational queries, and asserts daily throughput, WIP backlog, defect ratio, serial-number history, and rolling-volume spike results.
 
 ## Evidence and limitations
-This is a synthetic-data portfolio exercise, not an Apple system integration, production deployment, or live manufacturing dataset. The Python tests validate the local rules; SQL scripts are provided for review and should be executed against a PostgreSQL instance before claiming database execution experience. No real personal data is included.
+This is a synthetic-data portfolio exercise, not an Apple system integration, production deployment, or live manufacturing dataset. The Python tests validate the local rules; PostgreSQL SQL execution is verified in CI against synthetic fixtures. This does not establish experience with a production manufacturing database. No real personal data is included.
 
 ## Skills demonstrated
 SQL analytics | Python scripting | data integrity | operational support | root-cause investigation | UAT | SOPs | requirements traceability | API concepts | Linux command-line workflow | GDPR-aware data minimization.
