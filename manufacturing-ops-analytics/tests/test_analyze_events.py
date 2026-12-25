@@ -35,7 +35,7 @@ class AnalyzeEventsTests(unittest.TestCase):
 
     def test_duplicate_event_ids_are_trimmed_before_comparison(self):
         _, exceptions = analyze([valid_row(event_id="E1"), valid_row(event_id=" E1 ")])
-        self.assertIn("duplicate_event_id", exceptions[1]["issues"])
+        self.assertIn("duplicate_event_id", exceptions[0]["issues"])
 
     def test_missing_serial_and_invalid_status_are_flagged(self):
         _, exceptions = analyze([valid_row(serial_number="", status="UNKNOWN")])
