@@ -1,0 +1,32 @@
+name: Manufacturing Ops Analytics CI
+on:
+  push:
+    paths:
+      - "manufacturing-ops-analytics/**"
+      - ".github/workflows/manufacturing-ops-analytics.yml"
+  pull_request:
+    paths:
+      - "manufacturing-ops-analytics/**"
+      - ".github/workflows/manufacturing-ops-analytics.yml"
+  workflow_dispatch:
+
+jobs:
+  test-and-smoke:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: manufacturing-ops-analytics
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Run sample analysis
+        run: python src/analyze_events.py --input sample_data/work_orders.csv --output-dir output
+      - name: Upload generated reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: manufacturing-ops-analytics-reports
+          path: manufacturing-ops-analytics/output/
