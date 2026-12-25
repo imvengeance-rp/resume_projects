@@ -11,6 +11,8 @@ A reproducible Python project demonstrating reference-price ingestion, schema va
 - **Bond analytics:** calculates coupon payments, dirty price, accrued interest, clean price, and yield to maturity (YTM) using Decimal arithmetic and bisection.
 - **Automated tests:** exercises valid and invalid ingestion, quality boundaries, reconciliation, bond pricing, YTM round trips, and EOD report generation.
 
+pandas handles CSV ingestion and report export; reconciliation runs as a SQL join in an in-memory SQLite database.
+
 ## Run locally
 
 Requires Python 3.10+.
