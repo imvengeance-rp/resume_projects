@@ -6,7 +6,8 @@ SQL_PATH = Path(__file__).parents[1] / "sql" / "analytics.sql"
 
 
 def section(sql: str, start: str, end: str | None = None) -> str:
-    result = sql.split(start, 1)[1]
+    # Drop the rest of the heading line: it is comment text, not SQL.
+    result = sql.split(start, 1)[1].split("\n", 1)[1]
     return result.split(end, 1)[0].strip() if end else result.strip()
 
 
