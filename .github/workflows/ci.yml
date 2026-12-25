@@ -83,7 +83,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
-          curl -fsSL https://repo.maven.apache.org/maven2/org/postgresql/postgresql/42.7.7/postgresql-42.7.7.jar -o /tmp/postgresql.jar
+          curl --fail --show-error --location --retry 6 --retry-all-errors --retry-delay 3 --retry-max-time 120 https://repo.maven.apache.org/maven2/org/postgresql/postgresql/42.7.7/postgresql-42.7.7.jar -o /tmp/postgresql.jar
       - name: Initialize integration-test database
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f deployment/database/neon-schema.sql
       - name: Compile Java HTTP adapters
