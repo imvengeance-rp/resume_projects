@@ -24,6 +24,7 @@ Expected sample run: 10 source rows, 1 duplicate event, 1 invalid status, 1 miss
 Run `sql/schema.sql` and then queries in `sql/operational_queries.sql` against PostgreSQL 14+. GitHub Actions now starts a PostgreSQL 16 service, loads deterministic fixtures, executes all five operational queries, and asserts daily throughput, WIP backlog, defect ratio, serial-number history, and rolling-volume spike results.
 
 ## Evidence and limitations
+- [Successful PostgreSQL integration workflow](https://github.com/imvengeance-rp/resume_projects/actions/runs/51846761380): all five operational SQL queries executed and their expected outputs were asserted against PostgreSQL 16.
 This is a synthetic-data portfolio exercise, not an Apple system integration, production deployment, or live manufacturing dataset. The Python tests validate the local rules; PostgreSQL SQL execution is verified in CI against synthetic fixtures. This does not establish experience with a production manufacturing database. No real personal data is included.
 
 ## Skills demonstrated
