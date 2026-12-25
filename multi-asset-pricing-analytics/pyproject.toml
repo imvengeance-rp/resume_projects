@@ -3,7 +3,7 @@ name = "multi-asset-pricing-analytics"
 version = "1.0.0"
 description = "Reference-price ingestion, quality, reconciliation, EOD reporting and bond analytics demo."
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["pandas>=2,<4"]
 
 [project.optional-dependencies]
 test = ["pytest>=8,<10"]
