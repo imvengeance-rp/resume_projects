@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.pipeline import build_search_query, elastic_document_id, load_events, normalize_event
+from src.pipeline import build_search_query, elastic_document_id, index_with_retry, load_events, normalize_event
 
 VALID = {
     "event_id": "EVT-1", "work_order_id": "WO-1", "event_type": "started",
@@ -53,3 +53,40 @@ def test_rejects_blank_search_key():
 def test_sample_file_loads_four_events():
     sample = Path(__file__).resolve().parents[1] / "sample_data" / "events.jsonl"
     assert len(load_events(str(sample))) == 4
+
+
+
+def test_index_with_retry_recovers_after_transient_failures(monkeypatch):
+    import src.pipeline as pipeline
+
+    calls = {"count": 0}
+
+    class FlakyElasticsearch:
+        def index(self, **kwargs):
+            calls["count"] += 1
+            if calls["count"] < 3:
+                raise ConnectionError("temporary unavailable")
+
+    monkeypatch.setattr(pipeline.time, "sleep", lambda _: None)
+    index_with_retry(FlakyElasticsearch(), normalize_event(VALID), attempts=3)
+    assert calls["count"] == 3
+
+
+def test_index_with_retry_fails_after_retry_budget(monkeypatch):
+    import src.pipeline as pipeline
+
+    class UnavailableElasticsearch:
+        def index(self, **kwargs):
+            raise ConnectionError("unavailable")
+
+    monkeypatch.setattr(pipeline.time, "sleep", lambda _: None)
+    with pytest.raises(RuntimeError, match="failed_after_retries"):
+        index_with_retry(UnavailableElasticsearch(), normalize_event(VALID), attempts=2)
+
+
+def test_index_with_retry_rejects_zero_attempts():
+    class Dummy:
+        pass
+
+    with pytest.raises(ValueError, match="attempts_must_be_positive"):
+        index_with_retry(Dummy(), normalize_event(VALID), attempts=0)
