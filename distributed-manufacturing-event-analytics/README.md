@@ -40,7 +40,7 @@ Redpanda exposes Kafka API at `localhost:9092`; Elasticsearch is available at `h
 pip install -r requirements.txt
 pytest -q
 ```
-The unit tests cover validation, deterministic document IDs, normalization, and query construction without requiring Docker. For end-to-end verification, run the stack and commands above, then search for `WO-2001`.
+The unit tests cover validation, deterministic document IDs, normalization, and query construction without requiring Docker. GitHub Actions also runs a live integration job that starts Redpanda and Elasticsearch, publishes the four sample events, consumes and indexes all four with zero rejections, verifies the index count is four, and confirms that searching `WO-2001` returns its two matching events. [Successful end-to-end workflow run](https://github.com/imvengeance-rp/resume_projects/actions/runs/51845544236).
 
 ## Operational considerations
 - Consumer group and offset behavior are configurable through environment variables.
@@ -49,4 +49,4 @@ The unit tests cover validation, deterministic document IDs, normalization, and 
 - Elasticsearch mappings are explicit for timestamps, quantities, statuses, and identifiers.
 - For production: add broker authentication/TLS, Elasticsearch credentials/TLS, dead-letter topics, schema registry, retry/backoff policy, bounded retention, monitoring, and access controls.
 
-This is a local educational integration prototype, not a production manufacturing system. No external broker, Elasticsearch cluster, or enterprise source system is provisioned. Kafka and Elasticsearch integration is implemented in code and Docker Compose; successful live end-to-end operation must be verified in an environment with Docker available.
+This is an educational integration prototype, not a production manufacturing system. The broker-to-search flow is verified in an ephemeral GitHub Actions environment; no persistent external broker, Elasticsearch cluster, or enterprise source system is provisioned.
