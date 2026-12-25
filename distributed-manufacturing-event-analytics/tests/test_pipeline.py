@@ -41,7 +41,7 @@ def test_rejects_missing_fields():
 
 def test_query_is_scoped_to_exact_work_order_and_sorted():
     query = build_search_query("WO-1")
-    assert query["query"]["term"]["work_order_id.keyword"] == "WO-1"
+    assert query["query"]["term"]["work_order_id"] == "WO-1"
     assert query["sort"] == [{"occurred_at": "asc"}]
 
 
